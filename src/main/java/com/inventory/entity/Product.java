@@ -86,6 +86,8 @@ public class Product {
         this.price = price;
     }
 
+    public void setQuantity(Integer quantity) { this.quantity = quantity; }
+
     //Lifecycle Callbacks
 
     @PrePersist
