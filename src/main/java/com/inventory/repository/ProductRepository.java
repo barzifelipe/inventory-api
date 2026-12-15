@@ -13,7 +13,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByQuantity(Integer quantity);
     List<Product> findByPriceGreaterThan(BigDecimal price);
 
-    @Query("SELECT COALLESCE(SUM (p.price*p.quantity),0) FROM Product p")
+    @Query("SELECT COALESCE(SUM (p.price*p.quantity),0) FROM Product p")
     BigDecimal calculateTotalStockValue();
 
 

@@ -44,7 +44,7 @@ public class Product {
 
     //Getters
 
-    public Long getIde(){
+    public Long getId(){
         return id;
     }
 

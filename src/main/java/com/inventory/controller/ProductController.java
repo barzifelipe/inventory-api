@@ -2,6 +2,8 @@ package com.inventory.controller;
 
 import com.inventory.entity.Product;
 import com.inventory.service.ProductService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -18,62 +20,63 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<Product> findAll() {
-        return productService.findAll();
+    public ResponseEntity<List<Product>> findAll() {
+        return ResponseEntity.ok(productService.findAll());
     }
 
     @GetMapping("/{id}")
-    public Product findById(@PathVariable Long id){
-        return productService.findById(id);
+    public ResponseEntity<Product> findById(@PathVariable Long id){
+        return ResponseEntity.ok(productService.findById(id));
     }
 
     @PostMapping
-    public Product create(@RequestBody Product product){
-        return productService.create(product);
+    public ResponseEntity<Product> create(@RequestBody Product product){
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(productService.create(product));
     }
 
     @PutMapping("/{id}")
-    public Product update(@PathVariable Long id,
+    public ResponseEntity<Product> update(@PathVariable Long id,
                           @RequestBody Product product){
-        return productService.update(id, product);
+        return ResponseEntity.ok(productService.update(id, product));
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id){
+    public ResponseEntity<Void> delete(@PathVariable Long id){
         productService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/search")
-    public List<Product> findByName(@RequestParam String name){
-        return productService.findByName(name);
+    public ResponseEntity<List<Product>> findByName(@RequestParam String name){
+        return ResponseEntity.ok(productService.findByName(name));
     }
 
     @GetMapping("/out-of-stock")
-    public List<Product> findOutOfStock(){
-        return productService.findOutOfStock();
+    public ResponseEntity<List<Product>> findOutOfStock(){
+        return ResponseEntity.ok(productService.findOutOfStock());
     }
 
     @GetMapping("/price")
-    public List<Product> findByPriceGreaterThan(@RequestParam BigDecimal minPrice){
-        return productService.findByPriceGreaterThan(minPrice);
+    public ResponseEntity<List<Product>> findByPriceGreaterThan(@RequestParam BigDecimal minPrice){
+        return ResponseEntity.ok(productService.findByPriceGreaterThan(minPrice));
     }
 
     @GetMapping("/stock-value")
-    public BigDecimal calculateTotalStockValue(){
-        return productService.calculateTotalStockValue();
+    public ResponseEntity<BigDecimal> calculateTotalStockValue(){
+        return ResponseEntity.ok(productService.calculateTotalStockValue());
     }
 
     @PatchMapping("/{id}/add-stock")
-    public Product addStock(@PathVariable Long id,
+    public ResponseEntity<Product> addStock(@PathVariable Long id,
                             @RequestParam Integer quantity){
-        return productService.addStock(id, quantity);
+        return ResponseEntity.ok(productService.addStock(id, quantity));
     }
 
     @PatchMapping("/{id}/remove-stock")
-    public Product removeStock(@PathVariable Long id,
+    public ResponseEntity<Product> removeStock(@PathVariable Long id,
                                @RequestParam Integer quantity){
-        return productService.removeStock(id, quantity);
+        return ResponseEntity.ok(productService.removeStock(id, quantity));
     }
-
-
 }
