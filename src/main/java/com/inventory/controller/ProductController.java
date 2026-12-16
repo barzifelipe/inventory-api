@@ -1,6 +1,9 @@
 package com.inventory.controller;
 
+import com.inventory.dto.ProductRequestDTO;
+import com.inventory.dto.ProductResponseDTO;
 import com.inventory.entity.Product;
+import com.inventory.mapper.ProductMapper;
 import com.inventory.service.ProductService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,26 +23,47 @@ public class ProductController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Product>> findAll() {
-        return ResponseEntity.ok(productService.findAll());
+    public ResponseEntity<List<ProductResponseDTO>> findAll() {
+        List<Product> products = productService.findAll();
+
+        List<ProductResponseDTO> response = products.stream()
+                .map(ProductMapper::toDTO)
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Product> findById(@PathVariable Long id){
-        return ResponseEntity.ok(productService.findById(id));
+    public ResponseEntity<ProductResponseDTO> findById(@PathVariable Long id){
+        Product product = productService.findById(id);
+
+        ProductResponseDTO response = ProductMapper.toDTO(product);
+
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping
-    public ResponseEntity<Product> create(@RequestBody Product product){
+    public ResponseEntity<ProductResponseDTO> create(@RequestBody ProductRequestDTO dto){
+        Product product = ProductMapper.toEntity(dto);
+
+        Product productSaved = productService.create(product);
+
+        ProductResponseDTO response = ProductMapper.toDTO(productSaved);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(productService.create(product));
+                .body(response);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Product> update(@PathVariable Long id,
-                          @RequestBody Product product){
-        return ResponseEntity.ok(productService.update(id, product));
+    public ResponseEntity<ProductResponseDTO> update(@PathVariable Long id,
+                          @RequestBody ProductRequestDTO dto){
+        Product product = ProductMapper.toEntity(dto);
+
+        Product updatedProduct = productService.update(id, product);
+
+        ProductResponseDTO response = ProductMapper.toDTO(updatedProduct);
+
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")
@@ -49,18 +73,36 @@ public class ProductController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<Product>> findByName(@RequestParam String name){
-        return ResponseEntity.ok(productService.findByName(name));
+    public ResponseEntity<List<ProductResponseDTO>> findByName(@RequestParam String name){
+        List<Product> products = productService.findByName(name);
+
+        List<ProductResponseDTO> response = products.stream()
+                .map(ProductMapper::toDTO)
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/out-of-stock")
-    public ResponseEntity<List<Product>> findOutOfStock(){
-        return ResponseEntity.ok(productService.findOutOfStock());
+    public ResponseEntity<List<ProductResponseDTO>> findOutOfStock(){
+        List<Product> products = productService.findOutOfStock();
+
+        List<ProductResponseDTO> response = products.stream()
+                .map(ProductMapper::toDTO)
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/price")
-    public ResponseEntity<List<Product>> findByPriceGreaterThan(@RequestParam BigDecimal minPrice){
-        return ResponseEntity.ok(productService.findByPriceGreaterThan(minPrice));
+    public ResponseEntity<List<ProductResponseDTO>> findByPriceGreaterThan(@RequestParam BigDecimal minPrice){
+        List<Product> products = productService.findByPriceGreaterThan(minPrice);
+
+        List<ProductResponseDTO> response = products.stream()
+                .map(ProductMapper::toDTO)
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/stock-value")
@@ -69,14 +111,22 @@ public class ProductController {
     }
 
     @PatchMapping("/{id}/add-stock")
-    public ResponseEntity<Product> addStock(@PathVariable Long id,
+    public ResponseEntity<ProductResponseDTO> addStock(@PathVariable Long id,
                             @RequestParam Integer quantity){
-        return ResponseEntity.ok(productService.addStock(id, quantity));
+        Product updatedProduct = productService.addStock(id, quantity);
+
+        ProductResponseDTO response = ProductMapper.toDTO(updatedProduct);
+
+        return ResponseEntity.ok(response);
     }
 
     @PatchMapping("/{id}/remove-stock")
-    public ResponseEntity<Product> removeStock(@PathVariable Long id,
+    public ResponseEntity<ProductResponseDTO> removeStock(@PathVariable Long id,
                                @RequestParam Integer quantity){
-        return ResponseEntity.ok(productService.removeStock(id, quantity));
+        Product updatedProduct = productService.removeStock(id, quantity);
+
+        ProductResponseDTO response = ProductMapper.toDTO(updatedProduct);
+
+        return ResponseEntity.ok(response);
     }
 }
