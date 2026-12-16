@@ -5,6 +5,8 @@ import com.inventory.dto.ProductResponseDTO;
 import com.inventory.entity.Product;
 import com.inventory.mapper.ProductMapper;
 import com.inventory.service.ProductService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -43,7 +45,7 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<ProductResponseDTO> create(@RequestBody ProductRequestDTO dto){
+    public ResponseEntity<ProductResponseDTO> create(@Valid @RequestBody ProductRequestDTO dto){
         Product product = ProductMapper.toEntity(dto);
 
         Product productSaved = productService.create(product);
@@ -56,7 +58,7 @@ public class ProductController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ProductResponseDTO> update(@PathVariable Long id,
-                          @RequestBody ProductRequestDTO dto){
+                          @Valid @RequestBody ProductRequestDTO dto){
         Product product = ProductMapper.toEntity(dto);
 
         Product updatedProduct = productService.update(id, product);
@@ -111,8 +113,8 @@ public class ProductController {
     }
 
     @PatchMapping("/{id}/add-stock")
-    public ResponseEntity<ProductResponseDTO> addStock(@PathVariable Long id,
-                            @RequestParam Integer quantity){
+    public ResponseEntity<ProductResponseDTO> addStock(@Positive @PathVariable Long id,
+                            @Positive @RequestParam Integer quantity){
         Product updatedProduct = productService.addStock(id, quantity);
 
         ProductResponseDTO response = ProductMapper.toDTO(updatedProduct);
@@ -121,8 +123,8 @@ public class ProductController {
     }
 
     @PatchMapping("/{id}/remove-stock")
-    public ResponseEntity<ProductResponseDTO> removeStock(@PathVariable Long id,
-                               @RequestParam Integer quantity){
+    public ResponseEntity<ProductResponseDTO> removeStock(@Positive @PathVariable Long id,
+                               @Positive @RequestParam Integer quantity){
         Product updatedProduct = productService.removeStock(id, quantity);
 
         ProductResponseDTO response = ProductMapper.toDTO(updatedProduct);
