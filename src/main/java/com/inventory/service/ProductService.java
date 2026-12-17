@@ -1,6 +1,8 @@
 package com.inventory.service;
 
 import com.inventory.entity.Product;
+import com.inventory.exception.InsufficientStockException;
+import com.inventory.exception.ProductNotFoundException;
 import com.inventory.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,10 +24,10 @@ public class ProductService {
         return productRepository.findAll();
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Product findById(Long id){
         return productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Produto não encotrado"));
+                .orElseThrow(() -> new ProductNotFoundException("Produto não encotrado ID: "+ id));
     }
 
     @Transactional
@@ -93,7 +95,7 @@ public class ProductService {
         Product product = findById(id);
 
         if(product.getQuantity() < quantity){
-            throw new IllegalArgumentException("Estoque insuficiente");
+            throw new InsufficientStockException("Estoque insuficiente");
         }
 
         product.setQuantity(product.getQuantity() - quantity);
