@@ -1,6 +1,7 @@
 package com.inventory.controller;
 
 import com.inventory.entity.Product;
+import com.inventory.exception.InsufficientStockException;
 import com.inventory.exception.ProductNotFoundException;
 import com.inventory.service.ProductService;
 import org.junit.jupiter.api.Test;
@@ -156,5 +157,110 @@ public class ProductControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(productService).delete(1L);
+    }
+
+    @Test
+    void shouldFindProductsByName() throws Exception {
+        Product product = new Product(
+                "Teclado",
+                "Teclado Gamer",
+                new BigDecimal("149.90"),
+                10
+        );
+
+        when(productService.findByName("Teclado"))
+                .thenReturn(List.of(product));
+
+        mockMvc.perform(get("/products/search?name=Teclado"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Teclado"));
+    }
+
+    @Test
+    void shouldFindProductsByPriceGreaterThan() throws Exception {
+        Product product = new Product(
+                "Teclado",
+                "Teclado Gamer",
+                new BigDecimal("149.90"),
+                10
+        );
+
+        when(productService.findByPriceGreaterThan(new BigDecimal("100.00")))
+                .thenReturn(List.of(product));
+
+        mockMvc.perform(get("/products/price?minPrice=100.00"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].price").value(149.90));
+    }
+
+    @Test
+    void shouldFindOutOfStockProducts() throws Exception {
+        Product product = new Product(
+                "Teclado",
+                "Teclado Gamer",
+                new BigDecimal("149.90"),
+                0
+        );
+
+        when(productService.findOutOfStock())
+                .thenReturn(List.of(product));
+
+        mockMvc.perform(get("/products/out-of-stock"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].quantity").value(0));
+    }
+
+    @Test
+    void shouldCalculateTotalStockValue() throws Exception {
+        when(productService.calculateTotalStockValue())
+                .thenReturn(new BigDecimal("1500.00"));
+
+        mockMvc.perform(get("/products/stock-value"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(1500.00));
+    }
+
+    @Test
+    void shouldAddStock() throws Exception {
+        Product product = new Product(
+                "Teclado",
+                "Teclado Gamer",
+                new BigDecimal("149.90"),
+                15
+        );
+
+        when(productService.addStock(1L, 5))
+                .thenReturn(product);
+
+        mockMvc.perform(patch("/products/1/add-stock?quantity=5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.quantity").value(15));
+    }
+
+    @Test
+    void shouldRemoveStock() throws Exception {
+        Product product = new Product(
+                "Teclado",
+                "Teclado Gamer",
+                new BigDecimal("149.90"),
+                7
+        );
+
+        when(productService.removeStock(1L, 3))
+                .thenReturn(product);
+
+        mockMvc.perform(patch("/products/1/remove-stock?quantity=3"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.quantity").value(7));
+    }
+
+    @Test
+    void shouldReturnConflictWhenStockIsInsufficient() throws Exception {
+        when(productService.removeStock(1L, 15))
+                .thenThrow(new InsufficientStockException("Estoque insuficiente"));
+
+        mockMvc.perform(patch("/products/1/remove-stock?quantity=15"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Estoque insuficiente"));
     }
 }
