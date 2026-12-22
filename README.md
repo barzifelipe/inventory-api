@@ -1,3 +1,7 @@
+<p align="right">
+  <a href="README.pt-BR.md">Leia em português 🇧🇷</a>
+</p>
+
 # Inventory API
 
 A REST API for product and inventory management, built with Java 21 and Spring Boot. It provides product CRUD operations, stock management, product searches, and inventory value calculation.
