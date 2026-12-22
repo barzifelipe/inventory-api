@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.Operation;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -25,6 +26,7 @@ public class ProductController {
     }
 
     @GetMapping
+    @Operation(summary = "List all products")
     public ResponseEntity<List<ProductResponseDTO>> findAll() {
         List<Product> products = productService.findAll();
 
@@ -36,6 +38,7 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Find a product by ID")
     public ResponseEntity<ProductResponseDTO> findById(@PathVariable Long id){
         Product product = productService.findById(id);
 
@@ -45,6 +48,7 @@ public class ProductController {
     }
 
     @PostMapping
+    @Operation(summary = "Create a new product")
     public ResponseEntity<ProductResponseDTO> create(@Valid @RequestBody ProductRequestDTO dto){
         Product product = ProductMapper.toEntity(dto);
 
@@ -57,6 +61,7 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Update an existing product")
     public ResponseEntity<ProductResponseDTO> update(@PathVariable Long id,
                           @Valid @RequestBody ProductRequestDTO dto){
         Product product = ProductMapper.toEntity(dto);
@@ -69,12 +74,14 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a product")
     public ResponseEntity<Void> delete(@PathVariable Long id){
         productService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/search")
+    @Operation(summary = "Search products by name")
     public ResponseEntity<List<ProductResponseDTO>> findByName(@RequestParam String name){
         List<Product> products = productService.findByName(name);
 
@@ -86,6 +93,7 @@ public class ProductController {
     }
 
     @GetMapping("/out-of-stock")
+    @Operation(summary = "List out-of-stock products")
     public ResponseEntity<List<ProductResponseDTO>> findOutOfStock(){
         List<Product> products = productService.findOutOfStock();
 
@@ -97,6 +105,7 @@ public class ProductController {
     }
 
     @GetMapping("/price")
+    @Operation(summary = "Find products with price greater than the specified value")
     public ResponseEntity<List<ProductResponseDTO>> findByPriceGreaterThan(@RequestParam BigDecimal minPrice){
         List<Product> products = productService.findByPriceGreaterThan(minPrice);
 
@@ -108,11 +117,13 @@ public class ProductController {
     }
 
     @GetMapping("/stock-value")
+    @Operation(summary = "Calculate total stock value")
     public ResponseEntity<BigDecimal> calculateTotalStockValue(){
         return ResponseEntity.ok(productService.calculateTotalStockValue());
     }
 
     @PatchMapping("/{id}/add-stock")
+    @Operation(summary = "Add stock to a product")
     public ResponseEntity<ProductResponseDTO> addStock(@Positive @PathVariable Long id,
                             @Positive @RequestParam Integer quantity){
         Product updatedProduct = productService.addStock(id, quantity);
@@ -123,6 +134,7 @@ public class ProductController {
     }
 
     @PatchMapping("/{id}/remove-stock")
+    @Operation(summary = "Remove stock from a product")
     public ResponseEntity<ProductResponseDTO> removeStock(@Positive @PathVariable Long id,
                                @Positive @RequestParam Integer quantity){
         Product updatedProduct = productService.removeStock(id, quantity);
